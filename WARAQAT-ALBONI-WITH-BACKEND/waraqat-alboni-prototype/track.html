@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع الطلب - وراقة البوني</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .tracking-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 20px;
+        }
+        
+        .search-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .search-input {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .search-input input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .search-input input:focus {
+            outline: none;
+            border-color: #2c5530;
+        }
+        
+        @media (max-width: 768px) {
+            .search-input {
+                flex-direction: column;
+            }
+            
+            .search-input input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1>🏛️ وراقة البوني</h1>
+                <p>خدمة تفريغ المخطوطات التراثية</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">الرئيسية</a></li>
+                <li><a href="order.html">طلب جديد</a></li>
+                <li><a href="admin.html">لوحة التحكم</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="tracking-container">
+        <!-- نموذج البحث -->
+        <div class="search-form">
+            <h2 style="text-align: center; font-family: 'Amiri', serif; color: #2c5530; margin-bottom: 1.5rem;">
+                🔍 تتبع حالة طلبك
+            </h2>
+            <form id="searchForm">
+                <div class="search-input">
+                    <input type="text" id="orderIdInput" placeholder="أدخل رقم الطلب (مثال: ORD-001)" style="font-family: 'Cairo', sans-serif;" required>
+                    <button type="submit" class="btn btn-primary">بحث</button>
+                </div>
+            </form>
+            <p style="text-align: center; margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                يمكنك العثور على رقم الطلب في رسالة التأكيد المرسلة على بريدك الإلكتروني
+            </p>
+        </div>
+
+        <!-- نتائج التتبع -->
+        <div id="orderResult" style="display: none;">
+            <!-- سيتم عرض النتائج هنا -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🏛️ وراقة البوني</h3>
+                    <p>نحافظ على تراثكم المخطوط ونحوله إلى كنوز رقمية للأجيال القادمة</p>
+                </div>
+                <div class="footer-section">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="order.html">طلب جديد</a></li>
+                        <li><a href="track.html">تتبع طلبك</a></li>
+                        <li><a href="admin.html">لوحة التحكم</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>معلومات الاتصال</h4>
+                    <p>📧 mezid1969@gmail.com</p>
+                    <p>📱 0022234167756</p>
+                    <p>📍 نواكشوط - عرفات - الداية20</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 وراقة البوني. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="database.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // التحقق من وجود رقم طلب في الرابط
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderIdFromUrl = urlParams.get('order');
+            
+            if (orderIdFromUrl) {
+                document.getElementById('orderIdInput').value = orderIdFromUrl;
+                searchOrder(orderIdFromUrl);
+            }
+            
+            // معالجة البحث
+            document.getElementById('searchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const orderId = document.getElementById('orderIdInput').value.trim();
+                if (orderId) {
+                    searchOrder(orderId);
+                }
+            });
+        });
+        
+        async function searchOrder(orderId) {
+            try {
+                // البحث عن الطلب عبر النظام الخلفي أولاً
+                const order = await getOrderOnline(orderId);
+                const resultDiv = document.getElementById('orderResult');
+                
+                if (!order) {
+                    resultDiv.innerHTML = `
+                        <div class="error-message" style="text-align: center; padding: 2rem; background: #f8d7da; color: #721c24; border-radius: 10px; margin: 2rem 0;">
+                            <h3>❌ لم يتم العثور على الطلب</h3>
+                            <p>رقم الطلب "${orderId}" غير موجود. يرجى التحقق من الرقم والمحاولة مرة أخرى.</p>
+                            <p style="margin-top: 1rem; font-size: 0.9rem;">💡 تأكد من كتابة الرقم بالشكل الصحيح مثل: ORD-001</p>
+                        </div>
+                    `;
+                    resultDiv.style.display = 'block';
+                    return;
+                }
+                
+                // عرض تفاصيل الطلب
+                resultDiv.innerHTML = generateOrderHTML(order);
+                resultDiv.style.display = 'block';
+                
+            } catch (error) {
+                console.error('خطأ في البحث عن الطلب:', error);
+                const resultDiv = document.getElementById('orderResult');
+                resultDiv.innerHTML = `
+                    <div class="error-message" style="text-align: center; padding: 2rem; background: #f8d7da; color: #721c24; border-radius: 10px; margin: 2rem 0;">
+                        <h3>⚠️ خطأ في الاتصال</h3>
+                        <p>حدث خطأ أثناء البحث عن الطلب. يرجى المحاولة مرة أخرى.</p>
+                    </div>
+                `;
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        function generateOrderHTML(order) {
+            const timelineHTML = order.timeline.map(stage => {
+                const isCompleted = stage.completed;
+                const isCurrent = !isCompleted && order.timeline.filter(s => s.completed).length === order.timeline.indexOf(stage);
+                const statusClass = isCompleted ? 'completed' : isCurrent ? 'current' : 'pending';
+                const icon = getStageIcon(stage.stage);
+                
+                return `
+                    <div class="timeline-item ${statusClass}" style="display: flex; align-items: center; padding: 1rem; margin: 1rem 0; border-radius: 10px; background: ${isCompleted ? '#d4edda' : isCurrent ? '#fff3cd' : '#f8f9fa'};">
+                        <div class="timeline-icon" style="font-size: 2rem; margin-left: 1rem;">${icon}</div>
+                        <div class="timeline-content" style="flex: 1;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">${getStageTitle(stage.stage)}</h4>
+                            <p style="margin: 0 0 0.5rem 0; color: #666;">${stage.description}</p>
+                            <small style="color: #999;">${formatDate(stage.date)}</small>
+                            ${stage.stage === 'payment_pending' && order.price && !isCompleted ? `
+                                <div style="margin-top: 1rem;">
+                                    <button class="btn btn-primary" onclick="makePayment('${order.id}')" style="background: #2c5530; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">💳 دفع الآن</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="status-indicator" style="width: 20px; height: 20px; border-radius: 50%; background: ${isCompleted ? '#28a745' : isCurrent ? '#ffc107' : '#6c757d'};"></div>
+                    </div>
+                `;
+            }).join('');
+            
+            return `
+                <div class="order-details" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin: 2rem 0;">
+                    <div class="order-header" style="margin-bottom: 2rem;">
+                        <h2 style="color: #2c5530; margin-bottom: 1rem;">📋 معلومات الطلب</h2>
+                        <div class="order-info-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">🆔</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">رقم الطلب</h4>
+                                <p style="margin: 0; font-weight: bold;">${order.id}</p>
+                            </div>
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">📜</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">عنوان المخطوطة</h4>
+                                <p style="margin: 0;">${order.manuscriptTitle}</p>
+                            </div>
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">تاريخ الطلب</h4>
+                                <p style="margin: 0;">${formatDate(order.createdAt)}</p>
+                            </div>
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">💰</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">إجمالي المبلغ</h4>
+                                <p style="margin: 0; font-weight: bold; color: #28a745;">${formatPrice(order.price)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-section" style="margin-bottom: 2rem;">
+                        <h3 style="color: #2c5530; margin-bottom: 1rem;">نسبة الإنجاز</h3>
+                        <div class="progress-bar" style="background: #e9ecef; height: 20px; border-radius: 10px; overflow: hidden;">
+                            <div class="progress-fill" style="width: ${order.progress}%; height: 100%; background: linear-gradient(90deg, #28a745, #20c997); transition: width 0.5s ease;"></div>
+                        </div>
+                        <p style="text-align: center; margin-top: 0.5rem; font-weight: bold; color: #2c5530;">${order.progress}% مكتمل</p>
+                    </div>
+                    
+                    <div class="timeline-section">
+                        <h3 style="color: #2c5530; margin-bottom: 1rem;">📊 مراحل تنفيذ الطلب</h3>
+                        <div class="timeline">
+                            ${timelineHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function getStageIcon(stage) {
+            const icons = {
+                'new': '📝',
+                'review': '👀',
+                'priced': '💰',
+                'payment_pending': '💳',
+                'in_progress': '⚙️',
+                'quality_check': '✅',
+                'ready': '📧',
+                'delivered': '📁'
+            };
+            return icons[stage] || '📋';
+        }
+        
+        function getStageTitle(stage) {
+            const titles = {
+                'new': 'طلب جديد',
+                'review': 'قيد المراجعة',
+                'priced': 'تحديد السعر',
+                'payment_pending': 'انتظار الدفع',
+                'in_progress': 'قيد التنفيذ',
+                'quality_check': 'مراجعة الجودة',
+                'ready': 'جاهز للتسليم',
+                'delivered': 'تم التسليم'
+            };
+            return titles[stage] || stage;
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'لم يبدأ بعد';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-SA', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function formatPrice(price) {
+            if (!price) return 'لم يحدد بعد';
+            return `${price} أوقية`;
+        }
+        
+        function makePayment(orderId) {
+            const order = window.waraqatDB.getOrder(orderId);
+            if (!order || !order.price) {
+                alert('خطأ في تحديد المبلغ المطلوب');
+                return;
+            }
+            
+            const paymentAmount = Math.round(order.price / 2); // 50% من المبلغ الإجمالي
+            
+            const paymentModal = `
+                <div id="paymentModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 15px; max-width: 500px; width: 90%; max-height: 90%; overflow-y: auto;">
+                        <h3 style="color: #2c5530; margin-bottom: 1.5rem; text-align: center;">💳 دفع الدفعة الأولى</h3>
+                        
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; text-align: center;">
+                            <h4 style="color: #2c5530; margin-bottom: 1rem;">المبلغ المطلوب</h4>
+                            <p style="font-size: 1.5rem; font-weight: bold; color: #28a745; margin: 0;">${paymentAmount} أوقية</p>
+                            <small style="color: #666;">50% من إجمالي المبلغ (${order.price} أوقية)</small>
+                        </div>
+                        
+                        <div style="background: #e8f5e8; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                            <h4 style="color: #2c5530; margin-bottom: 1rem; text-align: center;">📱 الدفع عبر بنكيلي</h4>
+                            <div style="text-align: center; margin-bottom: 1rem;">
+                                <p style="margin: 0.5rem 0;"><strong>رقم المحفظة:</strong> 0022234167756</p>
+                                <p style="margin: 0.5rem 0;"><strong>الاسم:</strong> وراقة البوني</p>
+                                <p style="margin: 0.5rem 0;"><strong>المبلغ:</strong> ${paymentAmount} أوقية</p>
+                            </div>
+                            
+                            <div style="background: white; padding: 1rem; border-radius: 8px; border: 2px dashed #28a745;">
+                                <p style="margin: 0; text-align: center; color: #2c5530; font-weight: bold;">
+                                    📋 رقم الطلب للمرجع: ${orderId}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 1.5rem;">
+                            <h4 style="color: #2c5530; margin-bottom: 1rem;">📸 رفع وصل الدفع</h4>
+                            <input type="file" id="paymentReceipt" accept="image/*" style="width: 100%; padding: 0.5rem; border: 2px solid #e9ecef; border-radius: 8px; margin-bottom: 1rem;">
+                            <p style="font-size: 0.9rem; color: #666; margin: 0;">
+                                ارفع لقطة شاشة من وصل الدفع من تطبيق بنكيلي
+                            </p>
+                        </div>
+                        
+                        <div style="background: #fff3cd; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                            <h5 style="color: #856404; margin-bottom: 0.5rem;">💡 طرق إرسال الوصل:</h5>
+                            <ul style="margin: 0; padding-right: 1rem; color: #856404;">
+                                <li>ارفع الصورة أعلاه واضغط "تأكيد الدفع"</li>
+                                <li>أو أرسل الوصل على واتساب: 0022234167756</li>
+                                <li>اذكر رقم الطلب ${orderId} في الرسالة</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: center;">
+                            <button onclick="confirmPayment('${orderId}')" style="background: #28a745; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                                ✅ تأكيد الدفع
+                            </button>
+                            <button onclick="sendWhatsApp('${orderId}', ${paymentAmount})" style="background: #25d366; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                                📱 إرسال واتساب
+                            </button>
+                            <button onclick="closePaymentModal()" style="background: #6c757d; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">
+                                إلغاء
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', paymentModal);
+        }
+        
+        function confirmPayment(orderId) {
+            const receiptFile = document.getElementById('paymentReceipt').files[0];
+            
+            if (!receiptFile) {
+                alert('يرجى رفع وصل الدفع أولاً');
+                return;
+            }
+            
+            // محاكاة رفع الملف وحفظ معلومات الدفع
+            const paymentData = {
+                orderId: orderId,
+                receiptFile: receiptFile.name,
+                timestamp: new Date().toISOString(),
+                status: 'pending_verification'
+            };
+            
+            // حفظ معلومات الدفع في قاعدة البيانات المحاكاة
+            window.waraqatDB.addPaymentReceipt(orderId, paymentData);
+            
+            alert(`تم رفع وصل الدفع بنجاح! 🎉\n\nرقم الطلب: ${orderId}\nحالة الدفع: في انتظار التحقق\n\nسيتم مراجعة الوصل خلال ساعات قليلة وتحديث حالة الطلب.`);
+            
+            closePaymentModal();
+            
+            // إعادة تحميل صفحة التتبع لإظهار التحديث
+            setTimeout(() => {
+                searchOrder(orderId);
+            }, 1000);
+        }
+        
+        function sendWhatsApp(orderId, amount) {
+            const message = `السلام عليكم\n\nأرسل لكم وصل دفع الدفعة الأولى:\n\n📋 رقم الطلب: ${orderId}\n💰 المبلغ المدفوع: ${amount} أوقية\n📱 طريقة الدفع: بنكيلي\n\nشكراً لكم`;
+            const whatsappUrl = `https://wa.me/222${window.waraqatDB.getContactPhone()}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+        
+        function closePaymentModal() {
+            const modal = document.getElementById('paymentModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+    </script>
+    <script src="database.js"></script>
+    <script src="api-config.js"></script>
+</body>
+</html>
+

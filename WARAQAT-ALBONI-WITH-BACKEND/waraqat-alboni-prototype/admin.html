@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - وراقة البوني</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        .orders-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .sidebar-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .orders-table th,
+        .orders-table td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .orders-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c5530;
+        }
+        
+        .orders-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-new {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-review {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-priced {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-payment {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-small {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-view {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-edit {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-price {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-tab.active {
+            background: #2c5530;
+            color: white;
+        }
+        
+        .calendar-widget {
+            text-align: center;
+        }
+        
+        .calendar-date {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+        
+        .recent-activity {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .activity-icon {
+            font-size: 1.5rem;
+            min-width: 30px;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 0.2rem;
+        }
+        
+        .activity-time {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            
+            .sidebar-card {
+                min-width: 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .orders-table {
+                font-size: 0.8rem;
+            }
+            
+            .orders-table th,
+            .orders-table td {
+                padding: 0.5rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1>🏛️ وراقة البوني</h1>
+                <p>لوحة التحكم الإدارية</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">الموقع الرئيسي</a></li>
+                <li><a href="track.html">تتبع الطلبات</a></li>
+                <li><a href="#" onclick="logout()">تسجيل الخروج</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        <!-- رأس لوحة التحكم -->
+        <div class="dashboard-header">
+            <h2 style="font-family: 'Amiri', serif; color: #2c5530; margin-bottom: 0.5rem;">
+                👨‍💼 مرحباً بك في لوحة التحكم
+            </h2>
+            <p style="color: #666;">إدارة شاملة لجميع طلبات وراقة البوني</p>
+        </div>
+
+        <!-- الإحصائيات السريعة -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <div class="stat-number">8</div>
+                <div class="stat-label">طلبات جديدة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚙️</div>
+                <div class="stat-number">15</div>
+                <div class="stat-label">قيد التنفيذ</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number">45,000</div>
+                <div class="stat-label">أوقية هذا الشهر</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-number">4.9</div>
+                <div class="stat-label">متوسط التقييم</div>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <!-- قسم الطلبات -->
+            <div class="orders-section">
+                <h3 style="font-family: 'Amiri', serif; color: #2c5530; margin-bottom: 1rem;">
+                    📋 إدارة الطلبات
+                </h3>
+                
+                <!-- الإجراءات السريعة -->
+                <div class="quick-actions">
+                    <button class="btn btn-primary btn-small">➕ طلب جديد</button>
+                    <button class="btn btn-secondary btn-small">📊 تقرير شامل</button>
+                    <button class="btn btn-outline btn-small">📧 إرسال إشعارات</button>
+                </div>
+                
+                <!-- تبويبات التصفية -->
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterOrders('all')">الكل (23)</button>
+                    <button class="filter-tab" onclick="filterOrders('new')">جديد (8)</button>
+                    <button class="filter-tab" onclick="filterOrders('review')">مراجعة (5)</button>
+                    <button class="filter-tab" onclick="filterOrders('priced')">مسعر (4)</button>
+                    <button class="filter-tab" onclick="filterOrders('payment')">انتظار دفع (6)</button>
+                </div>
+                
+                <!-- جدول الطلبات -->
+                <div style="overflow-x: auto;">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>العميل</th>
+                                <th>المخطوطة</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                                <th>السعر</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ORD-001</td>
+                                <td>أحمد ولد محمد</td>
+                                <td>كتاب الفقه الموريتاني</td>
+                                <td><span class="status-badge status-payment">انتظار دفع</span></td>
+                                <td>15/01/2024</td>
+                                <td>500 أوقية</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-small btn-view" onclick="viewOrder('ORD-001')">👁️</button>
+                                        <button class="btn-small btn-edit" onclick="editOrder('ORD-001')">✏️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>ORD-002</td>
+                                <td>فاطمة بنت أحمد</td>
+                                <td>ديوان الشعر الحساني</td>
+                                <td><span class="status-badge status-new">جديد</span></td>
+                                <td>16/01/2024</td>
+                                <td>-</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-small btn-view" onclick="viewOrder('ORD-002')">👁️</button>
+                                        <button class="btn-small btn-price" onclick="priceOrder('ORD-002')">💰</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>ORD-003</td>
+                                <td>محمد المختار</td>
+                                <td>رسالة في علم النحو</td>
+                                <td><span class="status-badge status-review">مراجعة</span></td>
+                                <td>14/01/2024</td>
+                                <td>-</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-small btn-view" onclick="viewOrder('ORD-003')">👁️</button>
+                                        <button class="btn-small btn-price" onclick="priceOrder('ORD-003')">💰</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>ORD-004</td>
+                                <td>عائشة بنت سيدي</td>
+                                <td>مجموعة الأدعية</td>
+                                <td><span class="status-badge status-priced">مسعر</span></td>
+                                <td>13/01/2024</td>
+                                <td>300 أوقية</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-small btn-view" onclick="viewOrder('ORD-004')">👁️</button>
+                                        <button class="btn-small btn-edit" onclick="editOrder('ORD-004')">✏️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- الشريط الجانبي -->
+            <div class="sidebar">
+                <!-- التقويم -->
+                <div class="sidebar-card">
+                    <h4 style="color: #2c5530; margin-bottom: 1rem;">📅 اليوم</h4>
+                    <div class="calendar-widget">
+                        <div class="calendar-date">17</div>
+                        <div>يناير 2024</div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                            الأربعاء
+                        </div>
+                    </div>
+                </div>
+
+                <!-- النشاط الأخير -->
+                <div class="sidebar-card">
+                    <h4 style="color: #2c5530; margin-bottom: 1rem;">🔔 النشاط الأخير</h4>
+                    <div class="recent-activity">
+                        <div class="activity-item">
+                            <div class="activity-icon">📝</div>
+                            <div class="activity-content">
+                                <div class="activity-title">طلب جديد</div>
+                                <div class="activity-time">منذ 30 دقيقة</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">💰</div>
+                            <div class="activity-content">
+                                <div class="activity-title">تم استلام دفعة</div>
+                                <div class="activity-time">منذ ساعة</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">✅</div>
+                            <div class="activity-content">
+                                <div class="activity-title">تم تسليم عمل</div>
+                                <div class="activity-time">منذ 3 ساعات</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">⭐</div>
+                            <div class="activity-content">
+                                <div class="activity-title">تقييم جديد</div>
+                                <div class="activity-time">منذ 5 ساعات</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إحصائيات سريعة -->
+                <div class="sidebar-card">
+                    <h4 style="color: #2c5530; margin-bottom: 1rem;">📊 هذا الأسبوع</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>طلبات جديدة:</span>
+                        <strong>12</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>أعمال مكتملة:</span>
+                        <strong>8</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>إجمالي الإيرادات:</span>
+                        <strong>12,000 أوقية</strong>
+                    </div>
+                </div>
+
+                <!-- إعدادات النظام -->
+                <div class="sidebar-card">
+                    <h4 style="color: #2c5530; margin-bottom: 1rem;">⚙️ إعدادات النظام</h4>
+                    <div style="text-align: center;">
+                        <button onclick="checkSystemCleanliness()" style="
+                            background: linear-gradient(135deg, #17a2b8, #138496);
+                            color: white;
+                            border: none;
+                            padding: 0.8rem 1.2rem;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            cursor: pointer;
+                            width: 100%;
+                            font-size: 0.9rem;
+                            margin-bottom: 1rem;
+                            transition: all 0.3s ease;
+                        " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                            🔍 فحص نظافة النظام
+                        </button>
+                        
+                        <button onclick="showSettings()" style="
+                            background: linear-gradient(135deg, #dc3545, #c82333);
+                            color: white;
+                            border: none;
+                            padding: 1rem 1.5rem;
+                            border-radius: 10px;
+                            font-weight: bold;
+                            cursor: pointer;
+                            width: 100%;
+                            font-size: 1rem;
+                            transition: all 0.3s ease;
+                            box-shadow: 0 3px 10px rgba(220, 53, 69, 0.3);
+                        " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                            🗑️ إعادة ضبط النظام
+                        </button>
+                        <p style="font-size: 0.8rem; color: #666; margin-top: 0.5rem; line-height: 1.4;">
+                            ⚠️ يمسح جميع البيانات والطلبات نهائياً
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🏛️ وراقة البوني</h3>
+                    <p>لوحة التحكم الإدارية لإدارة جميع عمليات الوراقة</p>
+                </div>
+                <div class="footer-section">
+                    <h4>إدارة سريعة</h4>
+                    <ul>
+                        <li><a href="#" onclick="showNewOrders()">الطلبات الجديدة</a></li>
+                        <li><a href="#" onclick="showReports()">التقارير</a></li>
+                        <li><a href="#" onclick="showSettings()">الإعدادات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>معلومات النظام</h4>
+                    <p>📊 إجمالي الطلبات: 156</p>
+                    <p>👥 إجمالي العملاء: 89</p>
+                    <p>💰 إجمالي الإيرادات: 234,500 أوقية</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 وراقة البوني - لوحة التحكم الإدارية</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="database.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboard();
+            
+            // تحديث البيانات كل 30 ثانية
+            setInterval(loadDashboard, 30000);
+        });
+        
+        function loadDashboard() {
+            const stats = window.waraqatDB.getStats();
+            const orders = window.waraqatDB.getAllOrders();
+            
+            // تحديث الإحصائيات
+            updateStats(stats);
+            
+            // تحديث جدول الطلبات
+            updateOrdersTable(orders);
+        }
+        
+        function updateStats(stats) {
+            document.querySelector('.stat-card:nth-child(1) .stat-number').textContent = stats.newOrders;
+            document.querySelector('.stat-card:nth-child(2) .stat-number').textContent = stats.inProgress;
+            document.querySelector('.stat-card:nth-child(3) .stat-number').textContent = stats.totalRevenue.toLocaleString('ar-EG');
+            document.querySelector('.stat-card:nth-child(4) .stat-number').textContent = '4.9';
+        }
+        
+        function updateOrdersTable(orders) {
+            const tbody = document.querySelector('.orders-table tbody');
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td>${order.id}</td>
+                    <td>${order.customerName}</td>
+                    <td>${order.manuscriptTitle}</td>
+                    <td><span class="status-badge status-${order.status.replace('_', '-')}">${getStatusText(order.status)}</span></td>
+                    <td>${formatDate(order.createdAt)}</td>
+                    <td>${formatPrice(order.price)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-small btn-view" onclick="viewOrder('${order.id}')">👁️</button>
+                            ${order.status === 'new' || order.status === 'review' ? 
+                                `<button class="btn-small btn-price" onclick="priceOrder('${order.id}')">💰</button>` :
+                                `<button class="btn-small btn-edit" onclick="updateOrderStatus('${order.id}')">✏️</button>`
+                            }
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function filterOrders(status) {
+            // إزالة الفئة النشطة من جميع التبويبات
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إضافة الفئة النشطة للتبويب المحدد
+            event.target.classList.add('active');
+            
+            const orders = window.waraqatDB.getAllOrders();
+            const filteredOrders = status === 'all' ? orders : orders.filter(order => order.status === status);
+            updateOrdersTable(filteredOrders);
+        }
+        
+        function viewOrder(orderId) {
+            const order = window.waraqatDB.getOrder(orderId);
+            if (!order) return;
+            
+            const details = `
+                رقم الطلب: ${order.id}
+                العميل: ${order.customerName}
+                البريد: ${order.customerEmail}
+                الهاتف: ${order.customerPhone}
+                المخطوطة: ${order.manuscriptTitle}
+                المؤلف: ${order.manuscriptAuthor}
+                نوع الخدمة: ${order.serviceType}
+                عدد الصفحات: ${order.pages}
+                الوصف: ${order.description}
+                الحالة: ${getStatusText(order.status)}
+                السعر: ${formatPrice(order.price)}
+                تاريخ الإنشاء: ${formatDate(order.createdAt)}
+                آخر تحديث: ${formatDate(order.updatedAt)}
+            `;
+            
+            alert(details);
+        }
+        
+        function priceOrder(orderId) {
+            const order = window.waraqatDB.getOrder(orderId);
+            if (!order) return;
+            
+            const price = prompt(`تحديد السعر للطلب ${orderId}:\nالمخطوطة: ${order.manuscriptTitle}\nعدد الصفحات: ${order.pages}\n\nأدخل السعر بالأوقية:`);
+            
+            if (price && !isNaN(price) && parseFloat(price) > 0) {
+                const priceValue = parseFloat(price);
+                window.waraqatDB.updateOrderStatus(orderId, 'priced', priceValue);
+                
+                // الانتقال تلقائياً لمرحلة انتظار الدفع
+                setTimeout(() => {
+                    window.waraqatDB.updateOrderStatus(orderId, 'payment_pending');
+                    loadDashboard();
+                    showNotification(`تم تحديد السعر ${priceValue} أوقية للطلب ${orderId}`, 'success');
+                }, 500);
+            }
+        }
+        
+        function updateOrderStatus(orderId) {
+            const order = window.waraqatDB.getOrder(orderId);
+            if (!order) return;
+            
+            const statusOptions = {
+                'priced': 'payment_pending',
+                'payment_pending': 'in_progress',
+                'in_progress': 'quality_check',
+                'quality_check': 'ready',
+                'ready': 'delivered'
+            };
+            
+            const nextStatus = statusOptions[order.status];
+            if (nextStatus) {
+                const confirmMessage = getStatusUpdateMessage(order.status, nextStatus);
+                if (confirm(confirmMessage)) {
+                    window.waraqatDB.updateOrderStatus(orderId, nextStatus);
+                    loadDashboard();
+                    showNotification(`تم تحديث حالة الطلب ${orderId} إلى: ${getStatusText(nextStatus)}`, 'success');
+                }
+            }
+        }
+        
+        function getStatusUpdateMessage(currentStatus, nextStatus) {
+            const messages = {
+                'priced_payment_pending': 'تحويل الطلب لمرحلة انتظار الدفع؟',
+                'payment_pending_in_progress': 'بدء العمل على الطلب؟',
+                'in_progress_quality_check': 'إرسال الطلب لمراجعة الجودة؟',
+                'quality_check_ready': 'الطلب جاهز للتسليم؟',
+                'ready_delivered': 'تأكيد تسليم الطلب للعميل؟'
+            };
+            return messages[`${currentStatus}_${nextStatus}`] || 'تحديث حالة الطلب؟';
+        }
+        
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                showNotification('تم تسجيل الخروج بنجاح', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+        }
+        
+        function showNewOrders() {
+            filterOrders('new');
+        }
+        
+        function showReports() {
+            const stats = window.waraqatDB.getStats();
+            const report = `
+                📊 تقرير شامل - وراقة البوني
+                
+                📈 الإحصائيات العامة:
+                • إجمالي الطلبات: ${stats.total}
+                • طلبات جديدة: ${stats.newOrders}
+                • قيد التنفيذ: ${stats.inProgress}
+                • مكتملة: ${stats.completed}
+                • إجمالي الإيرادات: ${stats.totalRevenue.toLocaleString('ar-EG')} أوقية
+                
+                📅 التاريخ: ${new Date().toLocaleDateString('ar-EG')}
+            `;
+            alert(report);
+        }
+        
+        function showSettings() {
+            const action = confirm('إعدادات النظام:\n\n⚠️ تحذير: هذا الإجراء سيمسح جميع البيانات نهائياً!\n\nموافق = مسح جميع البيانات وإعادة ضبط النظام\nإلغاء = العودة');
+            if (action) {
+                const confirmAction = confirm('هل أنت متأكد من مسح جميع البيانات؟\n\nهذا الإجراء لا يمكن التراجع عنه!');
+                if (confirmAction) {
+                    window.waraqatDB.resetSystem();
+                }
+            }
+        }
+        
+        // تحديث الوقت كل دقيقة
+        function updateTime() {
+            const now = new Date();
+            const timeElements = document.querySelectorAll('.real-time');
+            timeElements.forEach(element => {
+                element.textContent = now.toLocaleString('ar-EG', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            });
+        }
+        
+        setInterval(updateTime, 60000);
+        updateTime();
+        
+        // دالة للتحقق من نظافة النظام
+        function checkSystemCleanliness() {
+            const isClean = window.waraqatDB.isSystemClean();
+            const stats = window.waraqatDB.getStats();
+            
+            const message = `
+🔍 تقرير نظافة النظام:
+
+📊 الإحصائيات الحالية:
+• إجمالي الطلبات: ${stats.total}
+• الطلبات الجديدة: ${stats.newOrders}
+• قيد التنفيذ: ${stats.inProgress}
+• المكتملة: ${stats.completed}
+
+💾 حالة التخزين المحلي:
+• waraqat_orders: ${localStorage.getItem('waraqat_orders') ? 'موجود' : 'غير موجود'}
+• waraqat_customers: ${localStorage.getItem('waraqat_customers') ? 'موجود' : 'غير موجود'}
+• waraqat_next_id: ${localStorage.getItem('waraqat_next_id') || 'غير موجود'}
+
+✅ النظام ${isClean ? 'نظيف تماماً' : 'يحتوي على بيانات'}
+            `;
+            
+            alert(message);
+        }
+    </script>
+    <script src="database.js"></script>
+    <script src="api-config.js"></script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع الطلب - وراقة البوني</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .tracking-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        
+        .tracking-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .order-info {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .tracking-steps {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .step-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .step-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .step-item.completed {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-right: 5px solid #28a745;
+        }
+        
+        .step-item.current {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-right: 5px solid #ffc107;
+            animation: pulse 2s infinite;
+        }
+        
+        .step-item.pending {
+            background: #f8f9fa;
+            border-right: 5px solid #dee2e6;
+            opacity: 0.7;
+        }
+        
+        .step-icon {
+            font-size: 2.5rem;
+            margin-left: 1rem;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-description {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-date {
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .step-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+        
+        .status-completed {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-current {
+            background: #ffc107;
+            color: #856404;
+        }
+        
+        .status-pending {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .detail-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .detail-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-title {
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-value {
+            color: #666;
+        }
+        
+        .search-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .search-input {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .search-input input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .search-input input:focus {
+            outline: none;
+            border-color: #2c5530;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 768px) {
+            .step-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .step-icon {
+                margin-left: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .search-input {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1>🏛️ وراقة البوني</h1>
+                <p>خدمة تفريغ المخطوطات التراثية</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">الرئيسية</a></li>
+                <li><a href="order.html">طلب جديد</a></li>
+                <li><a href="admin.html">لوحة التحكم</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="tracking-container">
+        <!-- نموذج البحث -->
+        <div class="search-form">
+            <h2 style="text-align: center; font-family: 'Amiri', serif; color: #2c5530; margin-bottom: 1.5rem;">
+                🔍 تتبع حالة طلبك
+            </h2>
+            <form id="searchForm">
+                <div class="search-input">
+                    <input type="text" id="orderIdInput" placeholder="أدخل رقم الطلب (مثال: ORD-001)" style="font-family: 'Cairo', sans-serif;" required>
+                    <button type="submit" class="btn btn-primary">بحث</button>
+                </div>
+            </form>
+            <p style="text-align: center; margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                يمكنك العثور على رقم الطلب في رسالة التأكيد المرسلة على بريدك الإلكتروني
+            </p>
+        </div>
+
+        <!-- نتائج التتبع -->
+        <div id="orderResult" style="display: none;">
+            <!-- سيتم عرض النتائج هنا -->
+        </div>
+            <!-- معلومات الطلب -->
+            <div class="order-info">
+                <h3 style="font-family: 'Amiri', serif; color: #2c5530; margin-bottom: 1.5rem; text-align: center;">
+                    📋 معلومات الطلب
+                </h3>
+                <div class="order-details">
+                    <div class="detail-card">
+                        <div class="detail-icon">🆔</div>
+                        <div class="detail-title">رقم الطلب</div>
+                        <div class="detail-value" id="displayOrderNumber">ORD-ABC123</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">📜</div>
+                        <div class="detail-title">عنوان المخطوطة</div>
+                        <div class="detail-value">كتاب الفقه الموريتاني</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">📅</div>
+                        <div class="detail-title">تاريخ الطلب</div>
+                        <div class="detail-value">15 يناير 2024</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">💰</div>
+                        <div class="detail-title">إجمالي المبلغ</div>
+                        <div class="detail-value">500 أوقية</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 1rem;">
+                    <h4 style="color: #2c5530; margin-bottom: 0.5rem;">نسبة الإنجاز</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar" style="width: 60%;"></div>
+                    </div>
+                    <p style="color: #666; margin-top: 0.5rem;">60% مكتمل</p>
+                </div>
+            </div>
+
+            <!-- خطوات التتبع -->
+            <div class="tracking-steps">
+                <h3 style="font-family: 'Amiri', serif; color: #2c5530; margin-bottom: 2rem; text-align: center;">
+                    📊 مراحل تنفيذ الطلب
+                </h3>
+                
+                <div class="step-timeline">
+                    <div class="step-item completed">
+                        <div class="step-icon">📝</div>
+                        <div class="step-content">
+                            <div class="step-title">طلب جديد</div>
+                            <div class="step-description">تم استلام طلبكم وتسجيله في النظام</div>
+                            <div class="step-date">15 يناير 2024 - 10:30 ص</div>
+                            <span class="step-status status-completed">✅ مكتمل</span>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item completed">
+                        <div class="step-icon">👀</div>
+                        <div class="step-content">
+                            <div class="step-title">قيد المراجعة</div>
+                            <div class="step-description">تم مراجعة المخطوطة وتحليل محتواها</div>
+                            <div class="step-date">15 يناير 2024 - 02:15 م</div>
+                            <span class="step-status status-completed">✅ مكتمل</span>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item completed">
+                        <div class="step-icon">💰</div>
+                        <div class="step-content">
+                            <div class="step-title">تحديد السعر</div>
+                            <div class="step-description">تم تقدير التكلفة وإرسال العرض</div>
+                            <div class="step-date">16 يناير 2024 - 09:00 ص</div>
+                            <span class="step-status status-completed">✅ مكتمل</span>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item current">
+                        <div class="step-icon">💳</div>
+                        <div class="step-content">
+                            <div class="step-title">انتظار الدفعة الأولى</div>
+                            <div class="step-description">يرجى دفع 250 أوقية لبدء العمل</div>
+                            <div class="step-date">في انتظار الدفع</div>
+                            <span class="step-status status-current">⏳ جاري</span>
+                            <div style="margin-top: 1rem;">
+                                <button class="btn btn-primary" onclick="showPaymentInfo()">💳 دفع الآن</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item pending">
+                        <div class="step-icon">⚙️</div>
+                        <div class="step-content">
+                            <div class="step-title">قيد التنفيذ</div>
+                            <div class="step-description">العمل على تفريغ المخطوطة</div>
+                            <div class="step-date">لم يبدأ بعد</div>
+                            <span class="step-status status-pending">⚪ معلق</span>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item pending">
+                        <div class="step-icon">✅</div>
+                        <div class="step-content">
+                            <div class="step-title">مراجعة الجودة</div>
+                            <div class="step-description">فحص العمل المنجز وضمان الجودة</div>
+                            <div class="step-date">لم يبدأ بعد</div>
+                            <span class="step-status status-pending">⚪ معلق</span>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item pending">
+                        <div class="step-icon">📧</div>
+                        <div class="step-content">
+                            <div class="step-title">جاهز للتسليم</div>
+                            <div class="step-description">العمل مكتمل وجاهز للتسليم</div>
+                            <div class="step-date">لم يبدأ بعد</div>
+                            <span class="step-status status-pending">⚪ معلق</span>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item pending">
+                        <div class="step-icon">📁</div>
+                        <div class="step-content">
+                            <div class="step-title">تم التسليم</div>
+                            <div class="step-description">تم تسليم العمل النهائي</div>
+                            <div class="step-date">لم يبدأ بعد</div>
+                            <span class="step-status status-pending">⚪ معلق</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات إضافية -->
+            <div class="order-info">
+                <h3 style="font-family: 'Amiri', serif; color: #2c5530; margin-bottom: 1.5rem;">
+                    📞 تحتاج مساعدة؟
+                </h3>
+                <div style="text-align: center;">
+                    <p style="margin-bottom: 1rem; color: #666;">
+                        إذا كان لديك أي استفسار حول طلبك، لا تتردد في التواصل معنا
+                    </p>
+                    <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                        <a href="mailto:info@waraqat-alboni.mr" class="btn btn-outline">📧 راسلنا</a>
+                        <a href="tel:+222XXXXXXXX" class="btn btn-outline">📱 اتصل بنا</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🏛️ وراقة البوني</h3>
+                    <p>نحافظ على التراث المخطوط ونحوله إلى كنوز رقمية للأجيال القادمة</p>
+                </div>
+                <div class="footer-section">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="order.html">طلب جديد</a></li>
+                        <li><a href="gallery.html">معرض الأعمال</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>معلومات الاتصال</h4>
+                    <p>📧 mezid1969@gmail.com</p>
+                    <p>📱 0022234167756</p>
+                    <p>📍 نواكشوط - عرفات - الداية20</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 وراقة البوني. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // التحقق من وجود رقم طلب في URL
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderParam = urlParams.get('order');
+            if (orderParam) {
+                document.getElementById('orderNumber').value = orderParam;
+                searchOrder();
+            }
+        };
+        
+        function searchOrder() {
+            const orderNumber = document.getElementById('orderNumber').value.trim();
+            
+            if (!orderNumber) {
+                alert('يرجى إدخال رقم الطلب');
+                return;
+            }
+            
+            // محاكاة البحث
+            document.getElementById('searchForm').style.display = 'none';
+            document.getElementById('trackingResults').style.display = 'block';
+            document.getElementById('displayOrderNumber').textContent = orderNumber;
+            
+            // تحديث شريط التقدم
+            setTimeout(() => {
+                document.getElementById('progressBar').style.width = '60%';
+            }, 500);
+        }
+        
+        function showPaymentInfo() {
+            alert('سيتم توجيهك إلى صفحة الدفع...\n\nطرق الدفع المتاحة:\n• تحويل بنكي\n• دفع نقدي\n• محفظة إلكترونية');
+        }
+        
+        // إضافة تأثير التمرير السلس
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+    <script src="database.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // التحقق من وجود رقم طلب في الرابط
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderIdFromUrl = urlParams.get('order');
+            
+            if (orderIdFromUrl) {
+                document.getElementById('orderIdInput').value = orderIdFromUrl;
+                searchOrder(orderIdFromUrl);
+            }
+            
+            // معالجة البحث
+            document.getElementById('searchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const orderId = document.getElementById('orderIdInput').value.trim();
+                if (orderId) {
+                    searchOrder(orderId);
+                }
+            });
+        });
+        
+        function searchOrder(orderId) {
+            const order = window.waraqatDB.getOrder(orderId);
+            const resultDiv = document.getElementById('orderResult');
+            
+            if (!order) {
+                resultDiv.innerHTML = `
+                    <div class="error-message" style="text-align: center; padding: 2rem; background: #f8d7da; color: #721c24; border-radius: 10px; margin: 2rem 0;">
+                        <h3>❌ لم يتم العثور على الطلب</h3>
+                        <p>رقم الطلب "${orderId}" غير موجود. يرجى التحقق من الرقم والمحاولة مرة أخرى.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // عرض تفاصيل الطلب
+            resultDiv.innerHTML = generateOrderHTML(order);
+            resultDiv.style.display = 'block';
+        }
+        
+        function generateOrderHTML(order) {
+            const timelineHTML = order.timeline.map(stage => {
+                const isCompleted = stage.completed;
+                const isCurrent = !isCompleted && order.timeline.filter(s => s.completed).length === order.timeline.indexOf(stage);
+                const statusClass = isCompleted ? 'completed' : isCurrent ? 'current' : 'pending';
+                const icon = getStageIcon(stage.stage);
+                
+                return `
+                    <div class="timeline-item ${statusClass}" style="display: flex; align-items: center; padding: 1rem; margin: 1rem 0; border-radius: 10px; background: ${isCompleted ? '#d4edda' : isCurrent ? '#fff3cd' : '#f8f9fa'};">
+                        <div class="timeline-icon" style="font-size: 2rem; margin-left: 1rem;">${icon}</div>
+                        <div class="timeline-content" style="flex: 1;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">${getStageTitle(stage.stage)}</h4>
+                            <p style="margin: 0 0 0.5rem 0; color: #666;">${stage.description}</p>
+                            <small style="color: #999;">${formatDate(stage.date)}</small>
+                            ${stage.stage === 'payment_pending' && order.price && !isCompleted ? `
+                                <div style="margin-top: 1rem;">
+                                    <button class="btn btn-primary" onclick="makePayment('${order.id}')" style="background: #2c5530; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">💳 دفع الآن</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="status-indicator" style="width: 20px; height: 20px; border-radius: 50%; background: ${isCompleted ? '#28a745' : isCurrent ? '#ffc107' : '#6c757d'};"></div>
+                    </div>
+                `;
+            }).join('');
+            
+            return `
+                <div class="order-details" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin: 2rem 0;">
+                    <div class="order-header" style="margin-bottom: 2rem;">
+                        <h2 style="color: #2c5530; margin-bottom: 1rem;">📋 معلومات الطلب</h2>
+                        <div class="order-info-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">🆔</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">رقم الطلب</h4>
+                                <p style="margin: 0; font-weight: bold;">${order.id}</p>
+                            </div>
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">📜</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">عنوان المخطوطة</h4>
+                                <p style="margin: 0;">${order.manuscriptTitle}</p>
+                            </div>
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">تاريخ الطلب</h4>
+                                <p style="margin: 0;">${formatDate(order.createdAt)}</p>
+                            </div>
+                            <div class="info-item" style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                                <div class="info-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">💰</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2c5530;">إجمالي المبلغ</h4>
+                                <p style="margin: 0; font-weight: bold; color: #28a745;">${formatPrice(order.price)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-section" style="margin-bottom: 2rem;">
+                        <h3 style="color: #2c5530; margin-bottom: 1rem;">نسبة الإنجاز</h3>
+                        <div class="progress-bar" style="background: #e9ecef; height: 20px; border-radius: 10px; overflow: hidden;">
+                            <div class="progress-fill" style="width: ${order.progress}%; height: 100%; background: linear-gradient(90deg, #28a745, #20c997); transition: width 0.5s ease;"></div>
+                        </div>
+                        <p style="text-align: center; margin-top: 0.5rem; font-weight: bold; color: #2c5530;">${order.progress}% مكتمل</p>
+                    </div>
+                    
+                    <div class="timeline-section">
+                        <h3 style="color: #2c5530; margin-bottom: 1rem;">📊 مراحل تنفيذ الطلب</h3>
+                        <div class="timeline">
+                            ${timelineHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function getStageIcon(stage) {
+            const icons = {
+                'new': '📝',
+                'review': '👀',
+                'priced': '💰',
+                'payment_pending': '💳',
+                'in_progress': '⚙️',
+                'quality_check': '✅',
+                'ready': '📧',
+                'delivered': '📁'
+            };
+            return icons[stage] || '📋';
+        }
+        
+        function getStageTitle(stage) {
+            const titles = {
+                'new': 'طلب جديد',
+                'review': 'قيد المراجعة',
+                'priced': 'تحديد السعر',
+                'payment_pending': 'انتظار الدفعة الأولى',
+                'in_progress': 'قيد التنفيذ',
+                'quality_check': 'مراجعة الجودة',
+                'ready': 'جاهز للتسليم',
+                'delivered': 'تم التسليم'
+            };
+            return titles[stage] || stage;
+        }
+        
+        function makePayment(orderId) {
+            if (confirm('هل تريد دفع 50% من المبلغ لبدء العمل؟')) {
+                window.waraqatDB.updateOrderStatus(orderId, 'in_progress');
+                showNotification('تم الدفع بنجاح! سيبدأ العمل على طلبكم فوراً', 'success');
+                setTimeout(() => {
+                    searchOrder(orderId);
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
+
